@@ -85,7 +85,7 @@ whatsapp:"255622169864",quote:"This degree is a milestone, not the finish line."
 plan:[["Guests arrive & seating","07:00"],["Graduation ceremony","08:00"],["Photos with the graduate","13:00"],["Celebration lunch","14:00"]]};
 var SB={url:"https://uxmgjvfrixfwuqdqylya.supabase.co",key:"sb_publishable_uloEtq_k1QP7b0aW_q92bw_nnvSDRtZ"};
 var PROFILE="img/profile.jpg"; // your small round photo
-var BG=["img/bg1.jpg","img/bg2.jpg","img/bg3.jpg","img/bg4.jpg","img/bg5.jpg","img/bg6.jpg","img/bg7.jpg","img/bg8.jpg","img/bg9.jpg","img/bg10.jpg"]; // background slideshow, add or remove as you like
+var BG=["img/bg1.jpg","img/bg2.jpg","img/bg3.jpg","img/bg4.jpg","img/bg5.jpg","img/bg6.jpg","img/bg7.jpg","img/bg8.jpg","img/bg9.jpg","img/bg10.jpg","img/bg11.jpg","img/bg12.jpg","img/bg13.jpg","img/bg14.jpg","img/bg15.jpg","img/bg16.jpg","img/bg17.jpg","img/bg18.jpg","img/bg19.jpg","img/bg20.jpg","img/bg21.jpg","img/bg22.jpg","img/bg23.jpg","img/bg24.jpg","img/bg25.jpg","img/bg26.jpg","img/bg27.jpg","img/bg28.jpg"]; // background slideshow, add or remove as you like
 // =====================================
 var $=function(i){return document.getElementById(i)},T=new Date(C.when);
 var M=["January","February","March","April","May","June","July","August","September","October","November","December"],D=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
@@ -102,9 +102,12 @@ C.plan.forEach(function(r){var d=document.createElement("div"),b=document.create
 function tick(){var s=Math.max(0,Math.floor((T-Date.now())/1e3));$("c1").textContent=Math.floor(s/86400);$("c2").textContent=p2(Math.floor(s%86400/3600));$("c3").textContent=p2(Math.floor(s%3600/60));$("c4").textContent=p2(s%60)}
 tick();setInterval(tick,1e3);
 if(PROFILE){var pf=$("pf");pf.onload=function(){pf.hidden=false};pf.src=PROFILE}
-var bgEl=$("bg"),sl=[],ix=0;
-BG.forEach(function(u){var im=new Image();im.onload=function(){var d=document.createElement("i");d.style.backgroundImage="url('"+u+"')";bgEl.appendChild(d);sl.push(d);if(sl.length===1)d.classList.add("on")};im.src=u});
-setInterval(function(){if(sl.length<2)return;sl[ix].classList.remove("on");ix=(ix+1)%sl.length;sl[ix].classList.add("on")},5000);
+var bgEl=$("bg"),A=document.createElement("i"),B=document.createElement("i"),front=A,cur=-1;
+bgEl.append(A,B);
+function pre(u,cb){var im=new Image();im.onload=function(){cb(1)};im.onerror=function(){cb(0)};im.src=u}
+function nxt(){var tries=0;(function go(){var n=(cur+1)%BG.length;cur=n;var u=BG[n];pre(u,function(ok){if(!ok){if(tries++<BG.length)go();return}
+var back=front===A?B:A,old=front;back.style.backgroundImage="url('"+u+"')";back.style.zIndex=2;old.style.zIndex=1;back.classList.add("on");setTimeout(function(){old.classList.remove("on")},1900);front=back;pre(BG[(n+1)%BG.length],function(){})})})()}
+nxt();setInterval(nxt,5000);
 $("seal").onclick=function(){$("doors").classList.add("open");$("hint").style.display="none";document.body.classList.add("opened");document.querySelector("section").classList.add("in")};
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)e.target.classList.add("in")})},{root:$("main"),threshold:.4});
 document.querySelectorAll("section").forEach(function(s){io.observe(s)});
