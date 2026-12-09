@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Invitation dashboard</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<style>
+*{box-sizing:border-box}body{font:16px system-ui,sans-serif;margin:0;padding:20px;background:#faf3ee;color:#4a3328;max-width:900px;margin:auto}
+input,button{font:inherit;padding:10px 12px;border:1px solid #d8b9a4;border-radius:8px}button{background:#b98b6a;color:#fff;border:0;cursor:pointer}
+.card{background:#fff;border:1px solid #ecd6c8;border-radius:12px;padding:16px;margin:14px 0}.stats{display:flex;gap:10px;flex-wrap:wrap}.stats div{flex:1;min-width:110px;background:#fff;border:1px solid #ecd6c8;border-radius:12px;padding:12px;text-align:center}.stats b{display:block;font-size:28px}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px;border-bottom:1px solid #f0e0d5;vertical-align:top}.tw{overflow-x:auto}#err{color:#a3402d}
+.lk{display:flex;gap:8px;margin:6px 0}.lk input{flex:1;min-width:0}
+</style></head><body>
+<h1>Graduation RSVP dashboard</h1>
+<div id="login" class="card"><input id="em" type="email" placeholder="Admin email" autocomplete="username"> <input id="pw" type="password" placeholder="Password" autocomplete="current-password"> <button id="go">Log in</button><p id="err"></p></div>
+<div id="app" hidden>
+<div class="stats"><div><b id="s1">0</b>Replies</div><div><b id="s2">0</b>Attending</div><div><b id="s3">0</b>Total guests</div><div><b id="s4">0</b>Declined</div></div>
+<div class="card"><h3>Personal links</h3><p>Type a guest’s name, get their own link. Their name shows on the card.</p><input id="gn" placeholder="Guest name, e.g. Amina Juma"> <button id="mk">Make link</button><div id="links"></div></div>
+<div class="card"><button id="rf">Refresh</button> <button id="cs">Export CSV</button><div class="tw"><table><thead><tr><th>When</th><th>Name</th><th>Invited as</th><th>Status</th><th>Guests</th><th>Message</th></tr></thead><tbody id="tb"></tbody></table></div></div>
+</div>
+<script>
+// ===== EDIT =====
+var SB={url:"https://uxmgjvfrixfwuqdqylya.supabase.co",key:"sb_publishable_uloEtq_k1QP7b0aW_q92bw_nnvSDRtZ"},CARD="https://mr-accessories.tz/files/invite.html"; // paste your Supabase Project URL and anon key here, and the invite page URL
+// ================
+var $=function(i){return document.getElementById(i)},tok="",rows=[];
+$("go").onclick=function(){fetch(SB.url+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:SB.key,"Content-Type":"application/json"},body:JSON.stringify({email:$("em").value,password:$("pw").value})}).then(function(r){return r.json()}).then(function(d){if(!d.access_token)throw 0;tok=d.access_token;$("login").hidden=true;$("app").hidden=false;load()}).catch(function(){$("err").textContent="Login failed."})};
+function load(){fetch(SB.url+"/rest/v1/rsvps?select=*&order=created_at.desc",{headers:{apikey:SB.key,Authorization:"Bearer "+tok}}).then(function(r){return r.json()}).then(function(d){rows=Array.isArray(d)?d:[];draw()})}
+function draw(){var y=rows.filter(function(r){return r.attending});$("s1").textContent=rows.length;$("s2").textContent=y.length;$("s3").textContent=y.reduce(function(a,r){return a+(r.guests||0)},0);$("s4").textContent=rows.length-y.length;
+var tb=$("tb");tb.textContent="";rows.forEach(function(r){var tr=document.createElement("tr");[new Date(r.created_at).toLocaleString(),r.guest_name,r.invited_as||"",r.attending?"Attending":"Declined",r.guests,r.message||""].forEach(function(v){var td=document.createElement("td");td.textContent=v;tr.appendChild(td)});tb.appendChild(tr)})}
+$("rf").onclick=load;
+$("mk").onclick=function(){var n=$("gn").value.trim();if(!n)return;var u=CARD+"?to="+encodeURIComponent(n),d=document.createElement("div");d.className="lk";var i=document.createElement("input");i.value=u;i.readOnly=true;var b=document.createElement("button");b.textContent="Copy";b.onclick=function(){i.select();navigator.clipboard&&navigator.clipboard.writeText(u)};var w=document.createElement("a");w.textContent="WhatsApp";w.href="https://wa.me/?text="+encodeURIComponent("Hello "+n+", you’re invited to my graduation: "+u);w.target="_blank";d.append(i,b,w);$("links").prepend(d);$("gn").value=""};
+$("cs").onclick=function(){var q=function(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"'},c=["time,name,invited_as,attending,guests,message"].concat(rows.map(function(r){return[r.created_at,r.guest_name,r.invited_as,r.attending,r.guests,r.message].map(q).join(",")})).join("\n"),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([c],{type:"text/csv"}));a.download="rsvps.csv";a.click()};
+</script></body></html>
