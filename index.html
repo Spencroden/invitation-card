@@ -118,7 +118,7 @@ if(!name){$("err").textContent="Please enter your name.";return}if(!a){$("err").
 $("err").textContent="";var t="RSVP — "+nm+" graduation\nName: "+name+"\nResponse: "+(a.value==="yes"?"Attending ("+n+" guest"+(n>1?"s":"")+")":"Can’t attend")+($("msg").value.trim()?"\nMessage: "+$("msg").value.trim():"");
 $("wa").href="https://wa.me/"+C.whatsapp+"?text="+encodeURIComponent(t);var fin=function(){$("f").hidden=true;$("done").hidden=false};
 if(!SB.url){fin();return}
-fetch(SB.url+"/rest/v1/rsvps",{method:"POST",headers:Object.assign({apikey:SB.key,"Content-Type":"application/json",Prefer:"return=minimal"},SB.key.indexOf("sb_")===0?{}:{Authorization:"Bearer "+SB.key}),body:JSON.stringify({guest_name:name,invited_as:TO,attending:a.value==="yes",guests:a.value==="yes"?n:0,message:$("msg").value.trim()})}).then(function(x){if(!x.ok)throw 0;fin()}).catch(function(){$("err").textContent="Couldn’t save your reply. Please try again."})};
+fetch(SB.url+"/rest/v1/rsvps",{method:"POST",headers:Object.assign({apikey:SB.key,"Content-Type":"application/json",Prefer:"return=minimal"},SB.key.indexOf("sb_")===0?{}:{Authorization:"Bearer "+SB.key}),body:JSON.stringify({guest_name:name,invited_as:TO,attending:a.value==="yes",guests:a.value==="yes"?n:0,message:$("msg").value.trim()})}).then(function(x){if(x.ok){fin();return}return x.text().then(function(t){var m=t;try{var j=JSON.parse(t);m=(j.code?j.code+" ":"")+(j.message||j.msg||j.error_description||t)}catch(e){}throw new Error(x.status+" "+m)})}).catch(function(e){var d=/debug/.test(location.search)?" ["+(e&&e.message?e.message:"network error")+"]":"";$("err").textContent="Couldn’t save your reply. Please try again."+d})};
 </script>
 </body>
 </html>
