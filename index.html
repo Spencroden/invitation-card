@@ -23,7 +23,7 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 #hint{position:absolute;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom,0px));text-align:center;z-index:3;letter-spacing:.25em;font-size:12px;text-transform:uppercase;color:var(--soft)}
 main{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
 section{min-height:100%;scroll-snap-align:start;display:flex;align-items:center;justify-content:center;padding:28px 22px}
-.arch{position:relative;width:100%;max-width:380px;min-height:min(84vh,640px);background:var(--card);border:1px solid var(--line);border-radius:190px 190px 18px 18px;padding:70px 26px 46px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;box-shadow:0 10px 40px rgba(120,80,60,.15)}
+.arch{position:relative;width:100%;max-width:380px;min-height:min(84vh,640px);background:rgba(251,241,234,.86);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);border:1px solid var(--line);border-radius:190px 190px 18px 18px;padding:70px 26px 46px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;box-shadow:0 10px 40px rgba(120,80,60,.15)}
 .arch::before{content:"";position:absolute;inset:9px;border:1px solid var(--line);border-radius:182px 182px 12px 12px;pointer-events:none}
 .arch::after{content:"❀";position:absolute;right:18px;bottom:12px;color:var(--gold);font-size:22px;opacity:.7}
 .fl{position:absolute;left:16px;top:42%;color:var(--gold);font-size:28px;opacity:.6}
@@ -47,14 +47,22 @@ label.o{display:flex;gap:10px;align-items:center;font-size:19px;color:var(--ink)
 .step{display:flex;align-items:center;gap:14px;justify-content:center}.step button{width:38px;height:38px;border-radius:50%;border:1px solid var(--gold);background:none;font-size:22px;color:var(--ink);cursor:pointer}
 .down{position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:5px 14px;font-size:13px;letter-spacing:.1em;color:var(--soft);text-decoration:none;z-index:2}
 #err{color:#a3402d;font-size:16px;min-height:20px;text-align:center}
+#bg{position:fixed;inset:0;z-index:0;opacity:0;transition:opacity 1.4s}
+body.opened #bg{opacity:1}
+#bg i{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 1.8s ease}
+#bg i.on{opacity:1}
+#bg::after{content:"";position:absolute;inset:0;background:rgba(243,227,216,.3)}
+main{position:relative;z-index:1}
+.pf{width:88px;height:88px;border-radius:50%;object-fit:cover;border:3px solid var(--card);box-shadow:0 0 0 1px var(--gold),0 6px 18px rgba(90,63,51,.25)}
 .rv{opacity:0;transform:translateY(18px);transition:opacity .9s,transform .9s}.in .rv{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){main{scroll-behavior:auto}.rv,.panel{transition:none}}
 </style>
 </head>
 <body>
 <div id="doors"><div class="panel l"></div><div class="panel r"></div><div id="hint">Tap to open</div><button id="seal" aria-label="Open invitation">MR</button></div>
+<div id="bg" aria-hidden="true"></div>
 <main id="main">
-<section><div class="arch rv"><p id="dear" class="k" style="color:var(--gold)"></p><span class="k">You are invited to the graduation of</span><h1 id="names"></h1><div class="orn">✦</div><p id="hosts"></p><a class="down" href="#s2">Scroll down ↓</a></div></section>
+<section><div class="arch rv"><img id="pf" class="pf" alt="Mark Roden Sifara" width="88" height="88" hidden><p id="dear" class="k" style="color:var(--gold)"></p><span class="k">You are invited to the graduation of</span><h1 id="names"></h1><div class="orn">✦</div><p id="hosts"></p><a class="down" href="#s2">Scroll down ↓</a></div></section>
 <section id="s2"><div class="arch rv"><span class="k">Save the date</span><div class="big" id="dd"></div><h2 id="mm"></h2><div class="orn">✦</div><div class="row"><span class="pill" id="dow"></span><span class="pill" id="tm"></span></div><a class="pill" id="cal" target="_blank" rel="noopener">+ Add to calendar</a><a class="down" href="#s3">Scroll down ↓</a></div></section>
 <section id="s3"><div class="arch rv"><span class="k">Location</span><div class="map" aria-hidden="true">📍</div><h2 id="venue"></h2><p id="addr"></p><a class="pill" id="dir" target="_blank" rel="noopener">Get directions</a><a class="down" href="#s4">Scroll down ↓</a></div></section>
 <section id="s4"><div class="arch rv"><span class="k">Counting down to graduation</span><div class="cd"><div><b id="c1">0</b><span>Days</span></div><div><b id="c2">0</b><span>Hrs</span></div><div><b id="c3">0</b><span>Min</span></div><div><b id="c4">0</b><span>Sec</span></div></div><p style="font-style:italic" id="quote"></p><a class="down" href="#s5">Scroll down ↓</a></div></section>
@@ -75,7 +83,9 @@ var C={name:"Mark Roden Sifara",hosts:"I’m graduating with a Bachelor’s degr
 when:"2026-12-18T08:00:00+03:00",venue:"Mlimani City(hall)",addr:"Sam Nujoma Road, Dar es Salaam, Tanzania",
 whatsapp:"255622169864",quote:"This degree is a milestone, not the finish line.",
 plan:[["Guests arrive & seating","07:00"],["Graduation ceremony","08:00"],["Photos with the graduate","13:00"],["Celebration lunch","14:00"]]};
-var SB={url:"https://uxmgjvfrixfwuqdqylya.supabase.co",key:"sb_publishable_uloEtq_k1QP7b0aW_q92bw_nnvSDRtZ"}; // paste your Supabase Project URL and anon key here
+var SB={url:"https://uxmgjvfrixfwuqdqylya.supabase.co",key:"sb_publishable_uloEtq_k1QP7b0aW_q92bw_nnvSDRtZ"};
+var PROFILE="img/profile.jpg"; // your small round photo
+var BG=["img/bg1.jpg","img/bg2.jpg","img/bg3.jpg","img/bg4.jpg"]; // background slideshow, add or remove as you like
 // =====================================
 var $=function(i){return document.getElementById(i)},T=new Date(C.when);
 var M=["January","February","March","April","May","June","July","August","September","October","November","December"],D=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
@@ -91,7 +101,11 @@ $("cal").href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=
 C.plan.forEach(function(r){var d=document.createElement("div"),b=document.createElement("b"),s=document.createElement("span");b.textContent=r[0];s.textContent=r[1];d.append(b,s);$("tl").appendChild(d)});
 function tick(){var s=Math.max(0,Math.floor((T-Date.now())/1e3));$("c1").textContent=Math.floor(s/86400);$("c2").textContent=p2(Math.floor(s%86400/3600));$("c3").textContent=p2(Math.floor(s%3600/60));$("c4").textContent=p2(s%60)}
 tick();setInterval(tick,1e3);
-$("seal").onclick=function(){$("doors").classList.add("open");$("hint").style.display="none";document.querySelector("section").classList.add("in")};
+if(PROFILE){var pf=$("pf");pf.onload=function(){pf.hidden=false};pf.src=PROFILE}
+var bgEl=$("bg"),sl=[],ix=0;
+BG.forEach(function(u){var im=new Image();im.onload=function(){var d=document.createElement("i");d.style.backgroundImage="url('"+u+"')";bgEl.appendChild(d);sl.push(d);if(sl.length===1)d.classList.add("on")};im.src=u});
+setInterval(function(){if(sl.length<2)return;sl[ix].classList.remove("on");ix=(ix+1)%sl.length;sl[ix].classList.add("on")},5000);
+$("seal").onclick=function(){$("doors").classList.add("open");$("hint").style.display="none";document.body.classList.add("opened");document.querySelector("section").classList.add("in")};
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)e.target.classList.add("in")})},{root:$("main"),threshold:.4});
 document.querySelectorAll("section").forEach(function(s){io.observe(s)});
 document.querySelectorAll("a.down").forEach(function(a){a.onclick=function(e){e.preventDefault();$(a.getAttribute("href").slice(1)).scrollIntoView({behavior:"smooth"})}});
